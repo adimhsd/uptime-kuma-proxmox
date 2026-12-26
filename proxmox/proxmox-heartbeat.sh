@@ -16,6 +16,9 @@ if [[ -z "${PROXMOX_PUSH_URL:-}" || "${PROXMOX_PUSH_URL}" == *"REPLACE_ME"* ]]; 
   exit 1
 fi
 
+# Potong query string bawaan jika URL disalin mentah dari UI Uptime Kuma (?status=up&msg=OK&ping=)
+PUSH_BASE_URL="${PROXMOX_PUSH_URL%%\?*}"
+
 DISK_WARN_PCT="${PROXMOX_DISK_WARN_PCT:-90}"
 CURL_TIMEOUT="${CURL_TIMEOUT:-15}"
 
@@ -109,6 +112,6 @@ curl -fsS --max-time "${CURL_TIMEOUT}" \
   --data-urlencode "status=${STATUS}" \
   --data-urlencode "msg=${MSG}" \
   --data-urlencode "ping=${PING_MS}" \
-  "${PROXMOX_PUSH_URL}" >/dev/null
+  "${PUSH_BASE_URL}" >/dev/null
 
 echo "Heartbeat terkirim: status=${STATUS} ping=${PING_MS}ms msg=\"${MSG}\""

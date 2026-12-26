@@ -16,6 +16,9 @@ if [[ -z "${OPENBOT_PUSH_URL:-}" || "${OPENBOT_PUSH_URL}" == *"REPLACE_ME"* ]]; 
   exit 1
 fi
 
+# Potong query string bawaan jika URL disalin mentah dari UI Uptime Kuma (?status=up&msg=OK&ping=)
+PUSH_BASE_URL="${OPENBOT_PUSH_URL%%\?*}"
+
 SERVICE_NAME="${OPENBOT_SERVICE_NAME:-openbot}"
 DATA_MOUNT="${OPENBOT_DATA_MOUNT:-}"
 CURL_TIMEOUT="${CURL_TIMEOUT:-15}"
@@ -66,6 +69,6 @@ curl -fsS --max-time "${CURL_TIMEOUT}" \
   --data-urlencode "status=${STATUS}" \
   --data-urlencode "msg=${MSG}" \
   --data-urlencode "ping=${PING_MS}" \
-  "${OPENBOT_PUSH_URL}" >/dev/null
+  "${PUSH_BASE_URL}" >/dev/null
 
 echo "Heartbeat terkirim: status=${STATUS} ping=${PING_MS}ms msg=\"${MSG}\""
