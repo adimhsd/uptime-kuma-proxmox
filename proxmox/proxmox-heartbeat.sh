@@ -62,18 +62,26 @@ if [[ -n "${PROXMOX_CHECK_GUESTS:-}" ]]; then
   RUNNING_GUESTS=0
   STOPPED_LIST=()
 
+  QM_LIST=""
+  PCT_LIST=""
+  if command -v qm >/dev/null 2>&1; then
+    QM_LIST="$(qm list 2>/dev/null || true)"
+  fi
+  if command -v pct >/dev/null 2>&1; then
+    PCT_LIST="$(pct list 2>/dev/null || true)"
+  fi
+
   IFS=',' read -r -a GUEST_ARRAY <<< "${PROXMOX_CHECK_GUESTS}"
   for raw_id in "${GUEST_ARRAY[@]}"; do
     id="$(echo "${raw_id}" | tr -d '[:space:]')"
     [[ -z "${id}" ]] && continue
     TOTAL_GUESTS=$((TOTAL_GUESTS + 1))
 
-    guest_state=""
-    if command -v qm >/dev/null 2>&1 && qm status "${id}" >/dev/null 2>&1; then
-      guest_state="$(qm status "${id}" 2>/dev/null | awk '{print $2}')"
-    elif command -v pct >/dev/null 2>&1 && pct status "${id}" >/dev/null 2>&1; then
-      guest_state="$(pct status "${id}" 2>/dev/null | awk '{print $2}')"
-    else
+    guest_state="$(awk -v id="${id}" 'NR>1 && $1==id {print $3; exit}' <<< "${QM_LIST}")"
+    if [[ -z "${guest_state}" ]]; then
+      guest_state="$(awk -v id="${id}" 'NR>1 && $1==id {print $2; exit}' <<< "${PCT_LIST}")"
+    fi
+    if [[ -z "${guest_state}" ]]; then
       guest_state="missing"
     fi
 

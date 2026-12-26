@@ -1,10 +1,10 @@
 [Unit]
-Description=Run OpenBot VM heartbeat every 60 seconds
+Description=Run OpenBot VM heartbeat every 45 seconds
 
 [Timer]
 OnBootSec=45s
-OnUnitActiveSec=60s
-AccuracySec=5s
+OnUnitActiveSec=45s
+AccuracySec=2s
 Unit=openbot-heartbeat.service
 
 [Install]
