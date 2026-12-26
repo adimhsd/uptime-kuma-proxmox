@@ -1,0 +1,17 @@
+# Environment & secrets
+.env
+.env.local
+proxmox/heartbeat.env
+
+# Runtime data & backups
+data/
+backups/
+*.db
+*.db-shm
+*.db-wal
+*.db.gz
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db
